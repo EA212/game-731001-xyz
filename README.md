@@ -79,7 +79,9 @@ npx astro build                                    # 挂在域名根：game.7310
 PUBLIC_BASE=/game-731001-xyz npx astro build       # GitHub Project Pages 等仓库子路径
 ```
 
-`esa.jsonc` 指向 `./dist`；GitHub Pages 可用 `.github/workflows/deploy.yml`。
+部署：`esa.jsonc` 指向 `./dist`（子域名根，`npm run build` 即可）。
+想用 GitHub Actions：把 `platform/github/*.yml` 拷到 `.github/workflows/` 再推 —— 往 `.github/workflows/`
+写入需要 PAT 带 `workflow` 权限，当前密钥没有该 scope，所以先放在仓库里。
 需要子域名时：仓库 Settings → Pages → Custom domain，再加一条 DNS `CNAME`（ ESA/Pages 都会自动签发证书）。
 
 ## 关于“找牙签”的画面
