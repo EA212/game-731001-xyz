@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/site/SiteHeader.astro';
+import SiteFooter from '@/components/site/SiteFooter.astro';
+import { page } from '@/lib/url';
+import type { GameMeta } from '@/types/game';
+
+export interface Props {
+  game: GameMeta;
+}
+const { game } = Astro.props;
+const View = game.View;
+---
+
+<BaseLayout title={`${game.title} · 小游戏`} description={`${game.title}：${game.summary}`}>
+  <SiteHeader />
+  <main id="main" class="stage shell">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href={page()}>大厅</a>
+      <span aria-hidden="true">/</span>
+      <b>{game.title}</b>
+    </nav>
+    <View />
+  </main>
+  <div class="shell">
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<style>
+  .stage {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(14px, 2vw, 22px);
+  }
+  .crumbs {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-family: var(--font-han);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--fg-dim);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--bamboo);
+  }
+  .crumbs b {
+    font-weight: 400;
+    color: var(--enamel);
+  }
+</style>

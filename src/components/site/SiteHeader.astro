@@ -1,0 +1,160 @@
+---
+import { SITE } from '@/config/site';
+import { GAMES } from '@/config/games';
+import { page } from '@/lib/url';
+import Button from '@/components/ui/Button.astro';
+import Stat from '@/components/ui/Stat.astro';
+
+/** 导航直接由游戏注册表推导，加游戏不用改这里 */
+const nav = [{ label: '大厅', href: page() }, ...GAMES.map((g) => ({ label: g.title, href: page(g.slug) }))];
+---
+
+<header class="sign">
+  <div class="sign__plate">
+    <a class="sign__brand" href={page()}>
+      <span class="sign__seal" aria-hidden="true">面</span>
+      <span class="sign__words">
+        <strong class="sign__name">{SITE.name}</strong>
+        <span class="sign__sub">MINI GAMES</span>
+      </span>
+    </a>
+    <nav class="sign__nav" aria-label="站内导航">
+      {
+        nav.map((item) => (
+          <a class="sign__link" href={item.href}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="sign__side">
+    <Stat label="本站积分" hook="site-total" />
+    <Stat label="镇店最高" hook="site-best" ghost />
+    <Button variant="icon" pressed={false} label="声音开关" hooks={{ 'sound-toggle': true }}>
+      <span aria-hidden="true">♪</span>
+    </Button>
+  </div>
+</header>
+
+<script>
+  import { AUDIO_MUTE_EVENT, getAudio, setMuted } from '@/games/zhao-ya-qian/engine/audio';
+  import { bestOf, LEADERBOARD_EVENT } from '@/lib/leaderboard';
+
+  const btn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+  const best = document.querySelector('[data-site-best]');
+
+  const paint = (on: boolean) => {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('span')!.textContent = on ? '✕' : '♪';
+  };
+
+  if (btn) {
+    paint(getAudio().muted);
+    btn.addEventListener('click', () => setMuted(!getAudio().muted));
+    window.addEventListener(AUDIO_MUTE_EVENT, (e) => paint((e as CustomEvent<boolean>).detail));
+  }
+  const paintBest = () => {
+    if (best) best.textContent = String(bestOf()).padStart(4, '0');
+  };
+  paintBest();
+  window.addEventListener(LEADERBOARD_EVENT, paintBest);
+</script>
+
+<style>
+  .sign {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(16px, 2.4vw, 28px) 0 0;
+  }
+  .sign__plate {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 26px);
+    flex-wrap: wrap;
+  }
+  .sign__brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+  }
+  .sign__seal {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    font-family: var(--font-han);
+    font-size: 34px;
+    color: var(--enamel);
+    background: var(--chili);
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 3px var(--stove-2),
+      0 0 0 5px rgba(241, 235, 221, 0.5);
+    transform: rotate(-4deg);
+  }
+  .sign__words {
+    display: flex;
+    flex-direction: column;
+  }
+  .sign__name {
+    font-family: var(--font-han);
+    font-weight: 400;
+    font-size: clamp(26px, 3.6vw, 40px);
+    letter-spacing: 0.14em;
+    text-shadow:
+      0 2px 0 var(--soy),
+      0 0 24px rgba(229, 185, 63, 0.14);
+  }
+  .sign__sub {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    color: var(--bamboo);
+  }
+  .sign__nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    border-left: 1px solid var(--line);
+    padding-left: clamp(10px, 1.6vw, 20px);
+  }
+  .sign__link {
+    font-family: var(--font-han);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    padding: 6px 12px;
+    border-radius: var(--r-sm);
+    color: var(--fg-dim);
+    text-decoration: none;
+  }
+  .sign__link:hover {
+    color: var(--enamel);
+    background: rgba(241, 235, 221, 0.08);
+  }
+  .sign__side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .sign__nav {
+      border-left: 0;
+      padding-left: 0;
+      order: 3;
+      width: 100%;
+    }
+    .sign__side .stat {
+      min-width: 92px;
+      padding: 6px 12px 7px;
+    }
+  }
+</style>

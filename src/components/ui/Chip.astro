@@ -1,0 +1,9 @@
+---
+export interface Props {
+  text: string;
+  hot?: boolean;
+}
+const { text, hot = false } = Astro.props;
+---
+
+<span class:list={['chip', { 'chip--hot': hot }]}>{text}</span>

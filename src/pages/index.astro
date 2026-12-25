@@ -1,21 +1,112 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/Header.astro';
-import Hero from '@/components/Hero.astro';
-import Features from '@/components/Features.astro';
-import Testimonials from '@/components/Testimonials.astro';
-import CTA from '@/components/CTA.astro';
-import Footer from '@/components/Footer.astro';
-import '@/styles/global.css';
+import SiteHeader from '@/components/site/SiteHeader.astro';
+import SiteFooter from '@/components/site/SiteFooter.astro';
+import GameCard from '@/components/site/GameCard.astro';
+import { GAMES } from '@/config/games';
+import { SITE } from '@/config/site';
 ---
 
-<BaseLayout title="ESA Pages - Deploy Faster Than Ever">
-  <Header />
-  <main>
-    <Hero />
-    <Features />
-    <Testimonials />
-    <CTA />
+<BaseLayout title={`${SITE.name} · 点菜`} description={SITE.tagline}>
+  <SiteHeader />
+  <main id="main" class="hall shell">
+    <p class="hall__eyebrow">TODAY&apos;S MENU</p>
+    <h1 class="hall__title">
+      先点菜，<span>再讲眼力</span>
+    </h1>
+    <p class="hall__lead">
+      一个小游戏仓库：每款游戏挂在 <code>/{'游戏名'}/</code> 子路径下，加一款只需往
+      <code>src/config/games.ts</code> 里添一条记录。
+    </p>
+
+    <section class="hall__grid" aria-label="游戏列表">
+      {GAMES.map((g, i) => <GameCard game={g} index={i + 1} />)}
+      <article class="dish dish--soon">
+        <div class="soon">
+          <span class="soon__mark">＋</span>
+          <p class="soon__t">下一碗在路上</p>
+          <p class="soon__d">新游戏放进 src/games/ 后，这里会自动多出一张卡片。</p>
+        </div>
+      </article>
+    </section>
   </main>
-  <Footer />
+  <div class="shell">
+    <SiteFooter />
+  </div>
 </BaseLayout>
+
+<style>
+  .hall {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(18px, 3vw, 34px);
+  }
+  .hall__eyebrow {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: var(--chili);
+  }
+  .hall__title {
+    margin: 6px 0 0;
+    font-size: clamp(34px, 6vw, 64px);
+    line-height: 1.1;
+    text-shadow: 0 3px 0 var(--soy);
+  }
+  .hall__title span {
+    color: var(--bamboo);
+  }
+  .hall__lead {
+    margin: 12px 0 26px;
+    max-width: 56ch;
+    font-size: 14px;
+    color: var(--fg-dim);
+  }
+  .hall__lead code {
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+    color: var(--enamel);
+  }
+  .hall__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 18px;
+    padding-bottom: 26px;
+  }
+  .dish--soon {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+    min-height: 220px;
+  }
+  .soon {
+    text-align: center;
+    padding: 22px;
+    color: var(--fg-dim);
+  }
+  .soon__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--bamboo);
+  }
+  .soon__t {
+    margin: 12px 0 4px;
+    font-family: var(--font-han);
+    font-size: 19px;
+    letter-spacing: 0.14em;
+    color: var(--fg);
+  }
+  .soon__d {
+    margin: 0;
+    font-size: 12.5px;
+  }
+</style>

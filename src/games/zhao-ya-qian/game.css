@@ -1,0 +1,459 @@
+/* 找牙签 · 视图样式。类名统一 tt- 前缀，状态类由 controller 切换：
+   .is-playing / .is-locked / .is-urgent / .is-shake / .is-current / .is-done / .is-show */
+
+.tt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: clamp(18px, 2.6vw, 34px);
+  align-items: start;
+  padding-bottom: 10px;
+}
+@media (max-width: 1000px) {
+  .tt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tt__side {
+    order: 2;
+  }
+}
+
+/* 面盆 ------------------------------------------------------------- */
+.tt__bowl {
+  position: relative;
+}
+.tt__rim {
+  position: relative;
+  padding: clamp(8px, 1.2vw, 14px);
+  border-radius: 50% / 12px;
+  background: linear-gradient(160deg, #2a1b12, #150d08 55%, #241710);
+  box-shadow:
+    0 20px 44px -18px #000,
+    inset 0 0 0 1px rgba(229, 185, 63, 0.22),
+    inset 0 0 0 8px rgba(0, 0, 0, 0.35);
+}
+.tt__stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--r-md);
+  background: #141010;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: inset 0 0 60px 18px rgba(0, 0, 0, 0.5);
+}
+.tt__bowl.is-playing .tt__stage {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='10' fill='none' stroke='%23CE3B22' stroke-width='2.2'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23CE3B22'/%3E%3C/svg%3E")
+      13 13,
+    crosshair;
+}
+.tt__veil {
+  position: absolute;
+  inset: clamp(8px, 1.2vw, 14px);
+  border-radius: var(--r-md);
+  pointer-events: none;
+  background: radial-gradient(60% 60% at 50% 45%, transparent 40%, rgba(6, 16, 14, 0.5) 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.tt__bowl.is-locked .tt__veil {
+  opacity: 1;
+}
+.tt__bowl.is-urgent .tt__rim {
+  box-shadow:
+    0 20px 44px -18px #000,
+    inset 0 0 0 2px rgba(206, 59, 34, 0.85),
+    0 0 34px -4px rgba(206, 59, 34, 0.45);
+}
+.tt__bowl.is-urgent .tt__clock {
+  color: var(--chili);
+}
+.tt__bowl.is-shake .tt__stage {
+  animation: tt-shake 0.34s ease;
+}
+@keyframes tt-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  22% {
+    transform: translate(-5px, 2px);
+  }
+  48% {
+    transform: translate(4px, -3px);
+  }
+  74% {
+    transform: translate(-2px, -1px);
+  }
+}
+
+/* 顶栏 ------------------------------------------------------------- */
+.tt__hud {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 30px);
+  right: clamp(18px, 2.4vw, 30px);
+  top: clamp(16px, 2.2vw, 26px);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  pointer-events: none;
+  font-family: var(--font-han);
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.tt__lut-no {
+  font-size: 13px;
+  padding: 3px 9px;
+  border: 1px solid rgba(241, 235, 221, 0.6);
+  border-radius: 2px;
+  background: rgba(10, 22, 20, 0.55);
+  color: var(--bamboo);
+  letter-spacing: 0.2em;
+}
+.tt__lut-name {
+  font-size: clamp(20px, 2.6vw, 30px);
+}
+.tt__clockwrap {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1;
+}
+.tt__clockwrap i {
+  font-style: normal;
+  font-family: var(--font-han);
+  font-size: 0.4em;
+  opacity: 0.8;
+}
+
+/* 幕布 ------------------------------------------------------------- */
+.tt__curtain {
+  z-index: 2;
+  position: absolute;
+  inset: clamp(8px, 1.2vw, 14px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 26px;
+  text-align: center;
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(9, 26, 23, 0.9), rgba(7, 19, 17, 0.95));
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.tt__curtain[hidden] {
+  display: none;
+}
+.tt__curtain-title {
+  margin: 0;
+  font-family: var(--font-han);
+  font-size: clamp(32px, 6vw, 60px);
+  letter-spacing: 0.16em;
+  text-shadow: 0 3px 0 var(--soy);
+}
+.tt__curtain-title[data-tone='hot'] {
+  color: var(--chili);
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.4),
+    0 0 26px rgba(206, 59, 34, 0.35);
+}
+.tt__curtain-sub {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: rgba(241, 235, 221, 0.88);
+}
+.tt__receipt {
+  width: min(320px, 82%);
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px dashed rgba(241, 235, 221, 0.5);
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: var(--bamboo);
+}
+.tt__receipt:empty {
+  display: none;
+}
+.tt__receipt b {
+  float: right;
+  font-weight: 400;
+  color: var(--enamel);
+}
+.tt__receipt s {
+  display: block;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+/* 提示语 ----------------------------------------------------------- */
+.tt__msg {
+  pointer-events: none;   /* 纯播报，不挡盆面点击 */
+  min-height: 1.6em;
+  margin: 12px 2px 0;
+  font-family: var(--font-han);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.tt__msg.is-show {
+  opacity: 1;
+  transform: none;
+}
+.tt__msg[data-tone='bad'] {
+  color: #f08a70;
+}
+.tt__msg[data-tone='good'] {
+  color: var(--enamel);
+}
+.tt__msg:not([data-tone]),
+.tt__msg[data-tone=''] {
+  color: var(--bamboo);
+}
+
+/* 工具条 ----------------------------------------------------------- */
+.tt__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tt__bowl.is-locked ~ .tt__tools .btn {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.tt__tray {
+  display: none;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 1000px) {
+  .tt__tray {
+    display: flex;
+  }
+  .tt__tools .btn {
+    flex: 1 1 auto;
+  }
+}
+.tt__tray .tt__dish {
+  position: relative;
+  flex: 1 1 0;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 50% / 38%;
+  background-position: center;
+  background-size: cover;
+  cursor: pointer;
+  filter: saturate(0.85) brightness(0.9);
+  transition: transform 0.18s, border-color 0.18s, filter 0.18s;
+}
+.tt__tray .tt__dish:hover {
+  transform: translateY(-2px);
+  filter: none;
+}
+.tt__tray .tt__dish.is-current {
+  border-color: var(--chili);
+  filter: none;
+}
+.tt__tray .tt__dish span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5px 2px 4px;
+  font-family: var(--font-han);
+  font-size: 11px;
+  color: var(--enamel);
+  background: linear-gradient(180deg, transparent, rgba(8, 20, 18, 0.9) 45%);
+}
+
+/* 侧栏：菜单黑板 + 规矩小票 --------------------------------------- */
+.tt__board {
+  padding: 20px 18px 18px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #173230, #0f2521);
+  box-shadow: var(--shadow);
+}
+.tt__board-title {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 22px;
+  letter-spacing: 0.18em;
+}
+.tt__board-title span {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+}
+.tt__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.tt__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--enamel);
+  font-family: var(--font-han);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.tt__row:hover {
+  background: rgba(241, 235, 221, 0.07);
+  transform: translateX(2px);
+}
+.tt__row-no {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--bamboo);
+  opacity: 0.85;
+}
+.tt__row-nm {
+  display: block;
+}
+.tt__row-nm::after {
+  content: attr(data-state);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--chili);
+}
+.tt__row.is-done .tt__row-nm::after {
+  color: #8fbf77;
+  content: ' ✓ 已过';
+}
+.tt__row.is-current {
+  background: rgba(229, 185, 63, 0.13);
+  box-shadow: inset 3px 0 0 var(--chili);
+}
+.tt__row-desc {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--fg-dim);
+}
+.tt__price {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--bamboo);
+}
+.tt__row.is-done .tt__price {
+  color: var(--enamel);
+}
+
+.tt__ticket {
+  margin-top: 16px;
+  padding: 14px 14px 20px;
+  color: #2c2116;
+  background: var(--enamel);
+  border-radius: 2px;
+  box-shadow: 0 10px 22px -14px #000;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 9px),
+    96% 100%,
+    92% calc(100% - 9px),
+    88% 100%,
+    84% calc(100% - 9px),
+    80% 100%,
+    76% calc(100% - 9px),
+    72% 100%,
+    68% calc(100% - 9px),
+    64% 100%,
+    60% calc(100% - 9px),
+    56% 100%,
+    52% calc(100% - 9px),
+    48% 100%,
+    44% calc(100% - 9px),
+    40% 100%,
+    36% calc(100% - 9px),
+    32% 100%,
+    28% calc(100% - 9px),
+    24% 100%,
+    20% calc(100% - 9px),
+    16% 100%,
+    12% calc(100% - 9px),
+    8% 100%,
+    4% calc(100% - 9px),
+    0 100%
+  );
+}
+.tt__ticket h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: var(--chili);
+}
+.tt__ticket ol {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: #3a2c1e;
+}
+.tt__ticket b {
+  color: var(--chili);
+}
+.tt__ticket .tt__strip {
+  height: 8px;
+  margin-top: 10px;
+  opacity: 0.5;
+  background: repeating-linear-gradient(90deg, #2c2116 0 4px, transparent 4px 7px);
+}
+
+/* 放大镜 ----------------------------------------------------------- */
+.tt__lens {
+  position: fixed;
+  z-index: 5;
+  width: 150px;
+  height: 150px;
+  border: 4px solid var(--soy);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px rgba(241, 235, 221, 0.6),
+    0 12px 26px -8px #000;
+}
+.tt__lens[hidden] {
+  display: none;
+}
+.tt__lens canvas {
+  width: 100%;
+  height: 100%;
+}
+.tt__lens::after {
+  content: '3×';
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000;
+}

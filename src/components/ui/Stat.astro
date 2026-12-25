@@ -1,0 +1,15 @@
+---
+export interface Props {
+  label: string;
+  value?: string;
+  ghost?: boolean;
+  /** 有值时由脚本更新 */
+  hook?: string;
+}
+const { label, value = '0000', ghost = false, hook } = Astro.props;
+---
+
+<div class:list={['stat', { 'stat--ghost': ghost }]}>
+  <span class="stat__k">{label}</span>
+  <b class="stat__v" {...hook ? { [`data-${hook}`]: '' } : {}}>{value}</b>
+</div>

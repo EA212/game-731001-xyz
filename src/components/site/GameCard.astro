@@ -1,0 +1,121 @@
+---
+import Chip from '@/components/ui/Chip.astro';
+import { page, withBase } from '@/lib/url';
+import type { GameMeta } from '@/types/game';
+
+export interface Props {
+  game: GameMeta;
+  /** 序号（如 01），大厅里用来标记上架顺序 */
+  index?: number;
+}
+const { game, index = 1 } = Astro.props;
+const href = page(game.slug);
+---
+
+<article class="dish" style={`--accent:${game.accent}`}>
+  <a class="dish__link" href={href} aria-label={`开始玩 ${game.title}`}>
+    <img class="dish__cover" src={withBase(game.cover)} alt="" width="512" height="512" loading="lazy" decoding="async" />
+    <span class="dish__no">{String(index).padStart(2, '0')}</span>
+  </a>
+  <div class="dish__body">
+    <h3 class="dish__title">
+      {game.title}
+      <span class="dish__status" data-status={game.status}>{game.status === 'ready' ? '可玩' : '筹备'}</span>
+    </h3>
+    <p class="dish__sum">{game.summary}</p>
+    <div class="dish__tags">
+      {game.tags.map((t) => <Chip text={t} hot={t === '限时'} />)}
+    </div>
+    <a class="dish__go" href={href}>
+      下单 <b>→</b>
+    </a>
+  </div>
+</article>
+
+<style>
+  .dish {
+    display: grid;
+    grid-template-rows: auto auto;
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #173230, #0f2521);
+    box-shadow: var(--shadow);
+  }
+  .dish__link {
+    position: relative;
+    display: block;
+  }
+  .dish__cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: saturate(1.05);
+  }
+  .dish__no {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    color: var(--enamel);
+    background: color-mix(in srgb, var(--accent) 82%, #000);
+    border-radius: 2px;
+  }
+  .dish__body {
+    padding: 14px 16px 18px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .dish__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+  }
+  .dish__status {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--fg-dim);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 2px 6px;
+  }
+  .dish__status[data-status='ready'] {
+    color: var(--enamel);
+    border-color: rgba(229, 185, 63, 0.5);
+  }
+  .dish__sum {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--fg-dim);
+    min-height: 2.7em;
+  }
+  .dish__tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dish__go {
+    margin-top: 4px;
+    justify-self: start;
+    font-family: var(--font-han);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    color: var(--accent);
+    border-bottom: 1px solid rgba(229, 185, 63, 0.4);
+  }
+  .dish__go b {
+    font-family: var(--font-display);
+    transition: transform 0.18s;
+    display: inline-block;
+  }
+  .dish:hover .dish__go b {
+    transform: translateX(4px);
+  }
+</style>

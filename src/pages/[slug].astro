@@ -1,0 +1,16 @@
+---
+import GameLayout from '@/layouts/GameLayout.astro';
+import { gamePaths, getGame } from '@/config/games';
+
+export function getStaticPaths() {
+  return gamePaths();
+}
+
+const game = getGame(Astro.params.slug);
+if (!game) throw new Error(`注册表里没有这款游戏：${Astro.params.slug}`);
+const View = game.View;
+---
+
+<GameLayout game={game}>
+  <View />
+</GameLayout>
