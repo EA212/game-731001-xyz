@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check      # astro check（类型 + 模板）
+      - run: npm test           # vitest：引擎是纯函数，无需浏览器
+      - run: npm run build      # 静态产出 dist/
+      - run: PUBLIC_BASE=/game-731001-xyz npm run build   # 子路径部署同样通过

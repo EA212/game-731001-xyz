@@ -1,6 +1,8 @@
 {
-  "name": "astro-template",
-  "installCommand": "npm install",
+  "name": "game-731001-xyz",
+  // 主页 = 游戏大厅；游戏挂在 /zhao-ya-qian/ 这样的子路径下
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
   "assets": {
     "directory": "./dist"
   }

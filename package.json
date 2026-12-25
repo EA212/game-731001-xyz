@@ -1,27 +1,28 @@
 {
-  "name": "esa-pages-template",
+  "name": "game-731001-xyz",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小游戏站 · Astro 静态站点：主页是游戏大厅，每款游戏挂在 /{slug}/ 子路径",
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run check && npm run test && npm run build"
   },
   "dependencies": {
-    "@astrojs/check": "^0.4.1",
-    "@astrojs/tailwind": "^5.1.0",
-    "astro": "^4.1.2",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5.3.3"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
-    "@astrojs/ts-plugin": "^1.6.0",
-    "@tailwindcss/typography": "^0.5.10",
-    "@types/node": "^20.11.5",
-    "autoprefixer": "^10.4.16",
-    "postcss": "^8.4.33"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }
