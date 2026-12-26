@@ -70,7 +70,8 @@ import { SITE } from '@/config/site';
   }
   .hall__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    /* min() 兜一层：320px 以下的设备容器窄于 268，否则卡片撑出横向滚动条 */
+    grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
     gap: 18px;
     padding-bottom: 26px;
   }

@@ -7,11 +7,16 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* 手机上「下拉刷新」= 整局成绩还没落盘就重载，直接禁掉这一侧的橡皮筋 */
+  overscroll-behavior-y: none;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  /* 地址栏收放时 100vh 会虚高，现代浏览器用 svh */
+  min-height: 100svh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-sans);
   color: var(--fg);
   line-height: 1.6;
@@ -19,8 +24,13 @@ body {
     radial-gradient(120% 90% at 12% -10%, #1b463f 0%, transparent 60%),
     radial-gradient(90% 70% at 100% 110%, #17392f 0%, transparent 55%),
     var(--stove);
-  background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
+}
+/* 固定背景只在桌面成立：移动端浏览器不认 fixed，滚动时整屏重绘会抖 */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    background-attachment: fixed;
+  }
 }
 
 /* 竹帘 */
@@ -80,8 +90,8 @@ canvas {
   color: var(--enamel);
 }
 .skip:focus {
-  left: 12px;
-  top: 12px;
+  left: max(12px, var(--safe-left));
+  top: calc(12px + var(--safe-top));
 }
 
 .shell {
@@ -89,7 +99,8 @@ canvas {
   z-index: 1;
   width: min(1280px, 100%);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  /* 刘海屏横过来时，留白至少要让开安全区 */
+  padding-inline: var(--gutter-x) var(--gutter-x-end);
 }
 
 /* 按钮 ------------------------------------------------------------- */
@@ -105,7 +116,10 @@ canvas {
   border: 2px solid var(--line);
   border-radius: var(--r-sm);
   padding: 9px 16px;
+  min-height: var(--tap);
   cursor: pointer;
+  /* 连点「重找/跳过」时别被判定成双击缩放 */
+  touch-action: manipulation;
   transition: transform 0.12s, border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
 .btn:hover {
@@ -175,7 +189,7 @@ canvas {
 .stat__v {
   display: block;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: clamp(24px, 6.4vw, 30px);
   line-height: 1.1;
   color: var(--bamboo);
 }
@@ -209,6 +223,10 @@ canvas {
 }
 .card:hover {
   transform: translateY(-3px);
+  border-color: var(--bamboo);
+}
+/* 触屏没有 hover，点下去总得有反应 */
+.card:active {
   border-color: var(--bamboo);
 }
 .card__cover {

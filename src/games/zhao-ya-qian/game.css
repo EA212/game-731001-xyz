@@ -20,6 +20,10 @@
 /* 面盆 ------------------------------------------------------------- */
 .tt__bowl {
   position: relative;
+  /* 触屏上按住拖动是「拿放大镜看」，不能顺手选中顶栏和小票的字 */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .tt__rim {
   position: relative;
@@ -38,13 +42,21 @@
   border-radius: var(--r-md);
   background: #141010;
   cursor: crosshair;
-  touch-action: none;
+  /* 默认只让竖滑翻页 —— 直接 none 的话，盆面占满手机宽度，手指没处划，页面滚不动 */
+  touch-action: pan-y pinch-zoom;
   box-shadow: inset 0 0 60px 18px rgba(0, 0, 0, 0.5);
 }
-.tt__bowl.is-playing .tt__stage {
+/* 开了放大镜就是把「按住拖动」当成了瞄准动作，此时才独占手势 */
+.tt__bowl.is-aim .tt__stage {
+  touch-action: none;
+}
+/* 自定义准星只对真光标有意义 */
+@media (hover: hover) and (pointer: fine) {
+  .tt__bowl.is-playing .tt__stage {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='10' fill='none' stroke='%23CE3B22' stroke-width='2.2'/%3E%3Ccircle cx='13' cy='13' r='1.6' fill='%23CE3B22'/%3E%3C/svg%3E")
-      13 13,
-    crosshair;
+        13 13,
+      crosshair;
+  }
 }
 .tt__veil {
   position: absolute;
@@ -94,11 +106,12 @@
   top: clamp(16px, 2.2vw, 26px);
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: clamp(6px, 1.6vw, 12px);
   pointer-events: none;
   font-family: var(--font-han);
   letter-spacing: 0.1em;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  min-width: 0;
 }
 .tt__lut-no {
   font-size: 13px;
@@ -111,8 +124,14 @@
 }
 .tt__lut-name {
   font-size: clamp(20px, 2.6vw, 30px);
+  /* 窄屏上宁可省略号，也不要压到时计上 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tt__clockwrap {
+  flex: none;
   margin-left: auto;
   font-family: var(--font-display);
   font-size: clamp(28px, 3.4vw, 44px);
@@ -133,12 +152,21 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 14px;
-  padding: 26px;
+  gap: clamp(10px, 2.4vh, 14px);
+  padding: clamp(16px, 5vw, 26px);
   text-align: center;
   border-radius: var(--r-md);
   background: linear-gradient(180deg, rgba(9, 26, 23, 0.9), rgba(7, 19, 17, 0.95));
   transition: opacity 0.3s ease, visibility 0.3s;
+  /* 手机上标题+小票+按钮可能高过方图本身：先按 start 兜底，支持 safe 的浏览器再居中 */
+  place-content: start;
+  place-content: safe center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tt__curtain::-webkit-scrollbar {
+  display: none;
 }
 .tt__curtain[hidden] {
   display: none;
@@ -158,6 +186,8 @@
 }
 .tt__curtain-sub {
   margin: 0;
+  width: min(36ch, 100%);
+  font-size: clamp(13px, 3.4vw, 14.5px);
   max-width: 36ch;
   font-size: 14.5px;
   line-height: 1.85;
@@ -240,6 +270,21 @@
   }
   .tt__tools .btn {
     flex: 1 1 auto;
+  }
+}
+@media (max-width: 620px) {
+  /* flex 会让“跳过 / 暂停”挤成第二行的孤儿，改网格：两列等宽，最后一颗占满整行 */
+  .tt__tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tt__tools .btn {
+    justify-content: center;
+    min-width: 0;
+  }
+  .tt__tools .btn:nth-last-child(1):nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 .tt__tray .tt__dish {
@@ -431,8 +476,9 @@
 .tt__lens {
   position: fixed;
   z-index: 5;
-  width: 150px;
-  height: 150px;
+  /* 脚本按屏算好会覆写内联尺寸，这里是不跑脚本时的同款兜底 */
+  width: var(--lens);
+  height: var(--lens);
   border: 4px solid var(--soy);
   border-radius: 50%;
   overflow: hidden;
@@ -448,12 +494,129 @@
   width: 100%;
   height: 100%;
 }
+/* 倍率是折算出来的（盆面越小取景越大），别印死一个 3× */
 .tt__lens::after {
-  content: '3×';
+  content: attr(data-zoom);
   position: absolute;
   right: 6px;
   bottom: 4px;
   font-family: var(--font-display);
   font-size: 11px;
   text-shadow: 0 1px 3px #000;
+}
+
+/* 手机 -------------------------------------------------------------
+   1000px 那条只管“两栏变一栏”，真到手机上顶栏字号、幕布留白、工具条排布还得再收一档 */
+@media (max-width: 620px) {
+  .tt {
+    gap: 14px;
+  }
+  .tt__rim {
+    padding: 7px;
+  }
+  .tt__veil {
+    inset: 7px;
+  }
+  .tt__hud {
+    left: 15px;
+    right: 15px;
+    top: 15px;
+    letter-spacing: 0.06em;
+  }
+  .tt__lut-name {
+    font-size: 17px;
+  }
+  .tt__clockwrap {
+    font-size: 26px;
+  }
+  .tt__curtain-title {
+    font-size: clamp(26px, 8vw, 40px);
+    letter-spacing: 0.1em;
+  }
+  .tt__curtain-sub {
+    line-height: 1.7;
+  }
+  .tt__receipt {
+    width: 100%;
+    font-size: 14px;
+  }
+  .tt__tools {
+    gap: 8px;
+  }
+  .tt__tray {
+    margin-top: 12px;
+  }
+  .tt__tray .tt__dish span {
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    padding: 8px 2px 5px;
+    background: linear-gradient(180deg, transparent, rgba(6, 18, 16, 0.78) 30%, rgba(6, 18, 16, 0.96));
+  }
+  .tt__tray {
+    gap: 8px;
+  }
+  /* 黑板小票挪到盆面下面：字号 12.5 的行款在窄屏读起来太吃力 */
+  .tt__ticket ol {
+    font-size: 13px;
+  }
+}
+
+/* 矮屏横过来（手机横屏 / 分屏）：高度才是瓶颈 —— 方盆按视口高度定size，
+   工具条与小圆碗挪到盆右边，菜单黑板整块排到下面（160px 宽的黑板根本没法读） */
+@media (orientation: landscape) and (max-height: 560px) {
+  .tt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  /* 第一条轨道用视口高度写成确定值：写成 auto/max-content 的话，画布 1024 的
+     固有宽度会把这一轨撑爆，按钮列被推到屏幕边上 */
+  .tt__table {
+    display: grid;
+    grid-template-columns: calc(100vh - 196px) minmax(150px, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: start;
+  }
+  .tt__bowl {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100%;
+  }
+  .tt__tools {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 0;
+  }
+  .tt__tray {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tt__hud {
+    left: 12px;
+    right: 12px;
+    top: 10px;
+  }
+  .tt__lut-name {
+    font-size: 16px;
+  }
+  .tt__clockwrap {
+    font-size: 22px;
+  }
+  .tt__curtain-title {
+    font-size: clamp(24px, 5vh, 34px);
+  }
+  .tt__side {
+    order: 3;
+  }
+  .tt__board,
+  .tt__ticket {
+    max-width: 560px;
+  }
 }

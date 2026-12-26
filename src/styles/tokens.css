@@ -21,6 +21,18 @@
 
   --r-sm: 4px;
   --r-md: 8px;
-  --gutter: clamp(16px, 4vw, 48px);
   --shadow: 0 18px 38px -20px #000;
+
+  /* 尺度：留白要躲开刘海与圆角，脚本要读这几个变量做放大镜定位（见 engine/display.ts） */
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: clamp(20px, 5vw, 48px);
+  --gutter-x: max(var(--gutter), var(--safe-left));
+  --gutter-x-end: max(var(--gutter), var(--safe-right));
+  /* 放大镜兜底尺寸；跑起来之后 controller 按屏宽覆写内联值 */
+  --lens: clamp(104px, 30vw, 150px);
+  /* 最小触控边长 */
+  --tap: 44px;
 }

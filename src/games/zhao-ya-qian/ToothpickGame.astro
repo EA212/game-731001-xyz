@@ -24,12 +24,12 @@ const stages = LEVELS.map((lv) => ({ ...lv, image: withBase(lv.image) }));
           width={SIZE}
           height={SIZE}
           tabindex="0"
-          aria-label="面盆画面：点击你认为藏着竹牙签的位置"
+          aria-label="面盆画面：点（或按住拖动后松开）你认为藏着竹牙签的位置"
         ></canvas>
         <div class="tt__veil" aria-hidden="true"></div>
       </div>
 
-      <div class="tt__hud" aria-hidden="false">
+      <div class="tt__hud" data-hud aria-hidden="false">
         <span class="tt__lut-no" data-lut-no>{LEVELS[0]!.no}</span>
         <span class="tt__lut-name" data-lut-name>{LEVELS[0]!.name}</span>
         <span class="tt__clockwrap"><b data-clock>{LEVELS[0]!.seconds}</b><i>秒</i></span>
@@ -50,6 +50,8 @@ const stages = LEVELS.map((lv) => ({ ...lv, image: withBase(lv.image) }));
       <Button pressed={false} hooks={{ 'lens-toggle': true }}>放大镜</Button>
       <Button hooks={{ retry: true }}>重找这碗</Button>
       <Button variant="ghost" hooks={{ skip: true }}>跳过</Button>
+      <!-- 桌面有 Esc，手机没有键盘：暂停必须是颗按钮 -->
+      <Button variant="ghost" hooks={{ pause: true }}>暂停</Button>
     </div>
 
     <!-- 窄屏：菜单变成一排“端碗”小图，数据同源 -->
@@ -97,7 +99,8 @@ const stages = LEVELS.map((lv) => ({ ...lv, image: withBase(lv.image) }));
     </div>
   </aside>
 
-  <div class="tt__lens" data-lens-box hidden>
+  <!-- 倍率与左/上坐标由 engine/display.ts 算好后写在这里，CSS 里的 3× 只是占位 -->
+  <div class="tt__lens" data-lens-box data-zoom="3.0×" hidden>
     <canvas data-lens-canvas width="300" height="300"></canvas>
   </div>
 </div>

@@ -60,9 +60,31 @@ public/games/<slug>/      底图等静态资源
 | `clock.ts` | 时钟抽象 + 单调倒计时换算 | 可注入假时钟 |
 | `audio.ts` | 音效总线（WebAudio 合成，失败即静默） | 站点级单例 |
 | `fx.ts` | 涟漪 / 印章 / 提示圈等动效绘制函数 | `CanvasRenderingContext2D` |
+| `display.ts` | 显示折算：图像像素 ↔ CSS 像素、命中容差、放大镜取景与浮层锚点 | 无 DOM |
+| `gesture.ts` | 按下→抬起定性：这是下针还是白划了一下 | 无 DOM |
 | `controller.ts` | **唯一碰 DOM 的文件**：装配以上并绑定事件 | DOM |
 
 因此：换一套渲染（比如 WebGL）、换一套关卡数据、或把这款游戏搬到别的站点，都只动一处。
+
+## 量纲约定（手机适配的地基）
+
+引擎内部**只有一个量纲：图像像素**（画布恒定 1024，见 `ToothpickGame.astro` 的 `SIZE`）。
+但玩家看到的是 CSS 像素，两者之比随屏幕变化：桌面盆面约 787px → 1 CSS px ≈ 1.3 图像 px；
+手机盆面约 321px → 1 CSS px ≈ 3.2 图像 px。同一根牙签在手机上既看不见也点不中。
+
+所以约定：**关卡数据只写图像像素，凡是“看得清 / 点得到 / 划得动”的门槛一律用 CSS 像素声明**，
+集中在 `levels.ts` 的 `TOUCH` 表里，再由 `engine/display.ts` 折算回去：
+
+| 折算 | 做什么 |
+| --- | --- |
+| `tierForDisplay` | 盆面越小，签子的绘制宽度有 2.2 CSS px 的下限（长度与对比度不动，难度仍分档） |
+| `toleranceFor` | 真签的可点半径补到 9 CSS px；**幌子不补**，否则手指误差全变成误敲 |
+| `hudClear` | HUD 是 CSS 定位的，量出它压住盆面多深再换算选点避让，不是写死 130 |
+| `lensCrop` / `lensZoom` | 放大镜按屏取景，标注的是真实倍率 |
+| `overlayAnchor` | 触屏把放大镜摆在指尖**上方**，摆在指尖处等于摆在自己手指底下 |
+| `gesture.ts` | 按下只登记、抬起才定性：划屏翻页与拖动取景都不该扣分 |
+
+`tests/mobile.test.ts` 锁住这套折算；`npm run verify` 会跑。
 
 ## 加一款新游戏
 
