@@ -2,16 +2,20 @@
    .is-playing / .is-locked / .is-urgent / .is-shake / .is-current / .is-done / .is-show */
 
 .tt {
+  /* 移动优先：基准就是单列。宽屏才拆成“盆 + 侧栏”两栏 ——
+     万一某台机器的区间语法不生效，手机也只会掉回单列，而不是被 336px 副栏挤扁 */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 336px;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2.6vw, 34px);
   align-items: start;
   padding-bottom: 10px;
 }
-@media (max-width: 1000px) {
+@media (min-width: 1001px) {
   .tt {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 336px;
   }
+}
+@media (max-width: 1000px) {
   .tt__side {
     order: 2;
   }

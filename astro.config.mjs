@@ -33,6 +33,17 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   vite: {
+    build: {
+      /**
+       * CSS 语法下限。Vite 默认 build.target = 'baseline-widely-available'
+       * （= chrome111 / safari16.4 / ios16.4），Lightning CSS 于是会把
+       *   @media (max-width: 1000px)  改写成  @media (width<=1000px)
+       * 后者是 Media Queries Level 4 区间语法，iOS Safari 15 以下整条规则直接当无效丢弃 ——
+       * 结果手机拿不到任何移动版式，跑的还是桌面两栏，.tt 的 1fr 轨被 336px 副栏挤成 0，
+       * 面盆塌成一条黑弧。老 Safari 与微信 WebView 都在这条线以下，所以把 CSS 目标压到位。
+       */
+      cssTarget: ['safari14', 'ios14', 'chrome90'],
+    },
     define: {
       __BUILD_AT__: JSON.stringify(buildAt),
       __BUILD_SHA__: JSON.stringify(sha),
