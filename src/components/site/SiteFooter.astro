@@ -1,5 +1,29 @@
 ---
 import { page } from '@/lib/url';
+
+/** 构建指纹：值由 astro.config.mjs 在构建时注入（vite define），运行时不再计算 */
+const sha = __BUILD_SHA__;
+const at = formatBuild(__BUILD_AT__);
+
+/** 站点读者在 UTC+8，构建机时区不一定 —— 显式按东八区出「年-月-日 时:分」 */
+function formatBuild(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
 ---
 
 <footer class="foot">
@@ -9,6 +33,10 @@ import { page } from '@/lib/url';
   <p class="foot__keys">
     <span class="foot__k foot__k--touch">手机：点盆面下针 · 开放大镜后按住拖动取景，松手落针</span>
     <span class="foot__k">键盘：<b>1-4</b> 选碗 · <b>H</b> 提示 · <b>M</b> 放大镜 · <b>Esc</b> 暂停</span>
+  </p>
+  <p class="foot__build">
+    构建 <time datetime={__BUILD_AT__}>{at}</time>
+    {sha && <span class="foot__sha"> · <code>{sha}</code></span>}
   </p>
   <a class="foot__back" href={page()}>← 回大厅</a>
 </footer>
@@ -56,6 +84,17 @@ import { page } from '@/lib/url';
     font-family: var(--font-display);
     font-weight: 400;
     color: var(--bamboo);
+  }
+  .foot__build {
+    margin: 0;
+    letter-spacing: 0.04em;
+    color: var(--fg-faint);
+  }
+  /* 哈希是代码标识，别被中文楷体字体链糊成手写体 */
+  .foot__sha code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: var(--fg-dim);
   }
   .foot__back {
     font-family: var(--font-han);
